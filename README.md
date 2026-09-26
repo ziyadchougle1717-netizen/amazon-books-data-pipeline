@@ -1,4 +1,4 @@
-# Amazon Books Data Pipeline
+git status
 ## Project Overview
 
 This project is an end-to-end data engineering pipeline built using Python and PostgreSQL. It uses the Amazon Top 50 Bestselling Books dataset from 2009 to 2019. The raw CSV data is extracted, cleaned, and transformed using Python and Pandas, loaded into a PostgreSQL database, and analyzed using SQL.
@@ -109,6 +109,23 @@ The cleaned dataset is stored as:
 ```text
 data/processed/books_cleaned.csv
 ```
+
+### Data Quality Validation
+
+The transformation stage also performs data-quality validation before saving the processed dataset.
+
+The pipeline checks:
+
+- Missing values
+- Duplicate rows
+- User ratings within the valid 0–5 range
+- Non-negative review counts
+- Non-negative prices
+- Valid years between 2009 and 2019
+- Empty book names
+- Empty author names
+
+For the current dataset, all validation checks passed successfully, and the final processed dataset contains 550 records.
 ## 3. PostgreSQL Database
 
 The cleaned data is loaded into a PostgreSQL database named `amazon_books`.
