@@ -1,27 +1,42 @@
+
 import os
+from pathlib import Path
 
 import pandas as pd
 import psycopg2
 from dotenv import load_dotenv
 
-
-# 1. Load environment variables
-load_dotenv()
+from logger_config import get_logger
 
 
-# 2. Load cleaned data
-file_path = "data/processed/books_cleaned.csv"
-df = pd.read_csv(file_path)
+# Initialize logger
+logger = get_logger("LOAD")
 
-print(f"Loaded {len(df)} records from cleaned CSV.")
+# Project root directory
+PROJECT_ROOT = Path(__file__).resolve().parent.parent
 
+# Load environment variables
+load_dotenv(PROJECT_ROOT / ".env")
 
-# 3. Connect to PostgreSQL
+# Cleaned CSV path
+file_path = PROJECT_ROOT / "data/processed/books_cleaned.csv"
+
 connection = None
 cursor = None
 
 try:
-    # Check database configuration
+    logger.info("Starting data loading")
+
+    # 1. Load cleaned data
+    df = pd.read_csv(file_path)
+
+    logger.info("Loaded %s records from cleaned CSV", len(df))
+
+    # Prevent accidental deletion of database data
+    if df.empty:
+        raise ValueError("Cleaned dataset is empty. Loading cancelled.")
+
+    # 2. Check database configuration
     required_variables = [
         "DB_HOST",
         "DB_PORT",
@@ -40,6 +55,7 @@ try:
             f"Missing environment variables: {missing_variables}"
         )
 
+    # 3. Connect to PostgreSQL
     connection = psycopg2.connect(
         host=os.getenv("DB_HOST"),
         port=os.getenv("DB_PORT"),
@@ -50,12 +66,12 @@ try:
 
     cursor = connection.cursor()
 
-    print("PostgreSQL connection successful!")
-
+    logger.info("PostgreSQL connection successful")
 
     # 4. Remove existing data
     cursor.execute("TRUNCATE TABLE books RESTART IDENTITY;")
 
+    logger.info("Existing table data cleared")
 
     # 5. Insert cleaned data
     columns = [
@@ -81,6 +97,7 @@ try:
         records
     )
 
+    logger.info("Inserted %s records", len(records))
 
     # 6. Verify inserted records
     cursor.execute("SELECT COUNT(*) FROM books;")
@@ -91,26 +108,23 @@ try:
             f"Expected {len(df)} records, but found {total_records}."
         )
 
+    # 7. Commit transaction
     connection.commit()
 
-    print("Data loaded successfully!")
-    print(f"Total records in PostgreSQL: {total_records}")
+    logger.info("Data loaded successfully")
+    logger.info("Total records in PostgreSQL: %s", total_records)
 
-
-except Exception as error:
-
+except Exception:
     if connection:
         connection.rollback()
 
-    print("Error loading data:", error)
-
+    logger.exception("Data loading failed")
+    raise
 
 finally:
-
     if cursor:
         cursor.close()
 
     if connection:
         connection.close()
-
-    print("Database connection closed.")
+        logger.info("Database connection closed")
