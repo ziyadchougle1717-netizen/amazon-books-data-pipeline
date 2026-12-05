@@ -1,20 +1,43 @@
-git status
+# Amazon Books Data Pipeline
+
+An end-to-end batch ETL data engineering project using Python, Pandas, and PostgreSQL to extract, clean, validate, store, and analyze Amazon bestselling books data from 2009 to 2019.
+
 ## Project Overview
 
-This project is an end-to-end data engineering pipeline built using Python and PostgreSQL. It uses the Amazon Top 50 Bestselling Books dataset from 2009 to 2019. The raw CSV data is extracted, cleaned, and transformed using Python and Pandas, loaded into a PostgreSQL database, and analyzed using SQL.
+This project demonstrates a practical data engineering workflow:
 
-The main objective of this project is to demonstrate a practical data pipeline workflow, from raw data ingestion and data cleaning to database storage and analytical querying.
+- Extract data from a raw CSV dataset.
+- Transform and clean data using Python and Pandas.
+- Perform data quality checks and validation.
+- Load processed records into PostgreSQL.
+- Analyze the data using SQL.
+- Automate the complete ETL workflow.
+- Maintain execution logs for monitoring and debugging.
+
 ## Dataset
 
-The dataset contains Amazon's Top 50 bestselling books for each year from 2009 to 2019.
+**Dataset:** [Amazon Top 50 Bestselling Books 2009–2019](https://www.kaggle.com/datasets/sootersaalu/amazon-top-50-bestselling-books-2009-2019)
 
-- **Total records:** 550
-- **Years covered:** 2009–2019
-- **Records per year:** 50
-- **Columns:** 7
-- **Genres:** Fiction and Non Fiction
+**Dataset information:**
 
-The dataset contains information such as book title, author, user rating, number of reviews, price, year, and genre.
+| Property | Value |
+|---|---|
+| Total records | 550 |
+| Time period | 2009–2019 |
+| Records per year | 50 |
+| Total columns | 7 |
+| Genres | Fiction, Non Fiction |
+| Missing values | 0 |
+| Exact duplicate rows | 0 |
+
+**Columns:**
+- Name
+- Author
+- User Rating
+- Reviews
+- Price
+- Year
+- Genre
 
 ## Technologies Used
 
@@ -25,9 +48,39 @@ The dataset contains information such as book title, author, user rating, number
 - SQL
 - psycopg2
 - python-dotenv
-- Git
-- GitHub
-- VS Code
+- Python Logging
+- Git and GitHub
+- Visual Studio Code
+
+## Project Architecture
+
+```text
+             Raw CSV Dataset
+                    |
+                    v
+              DATA EXTRACTION
+                extract.py
+                    |
+                    v
+            DATA TRANSFORMATION
+               transform.py
+                    |
+                    v
+             Cleaned CSV Dataset
+                    |
+                    v
+               DATA LOADING
+                 load.py
+                    |
+                    v
+            PostgreSQL Database
+                    |
+                    v
+               SQL ANALYSIS
+               analysis.sql
+```
+
+The complete workflow is executed through `run_pipeline.py`.
 
 ## Project Structure
 
@@ -44,132 +97,266 @@ amazon-books-data-pipeline/
 ├── src/
 │   ├── extract.py
 │   ├── transform.py
-│   └── load.py
+│   ├── load.py
+│   └── logger_config.py
 │
 ├── sql/
 │   └── analysis.sql
 │
 ├── notebooks/
 │
-├── .env
+├── logs/                 # Generated during execution
+│
+├── run_pipeline.py
+├── requirements.txt
+├── .env                  # Local database credentials
 ├── .gitignore
-├── README.md
-└── requirements.txt
-```
-## Data Pipeline
-
-The project follows a simple ETL workflow:
-
-```text
-Raw CSV Dataset
-      ↓
-   Extract
-      ↓
-  Transform
-      ↓
-Cleaned CSV Dataset
-      ↓
-     Load
-      ↓
-PostgreSQL Database
-      ↓
-  SQL Analysis
-```
-## 1. Data Extraction
-
-The `extract.py` script loads the raw CSV dataset using Pandas.
-
-During the extraction stage, the script checks:
-
-- Dataset shape
-- Column names
-- Data types
-- Missing values
-- Duplicate records
-- Initial dataset records
-
-The raw dataset contains 550 records and 7 columns. No missing values or exact duplicate rows were found during the initial data inspection.
-## 2. Data Transformation
-
-The `transform.py` script performs data cleaning and transformation.
-
-The transformation process includes:
-
-- Standardizing column names
-- Removing duplicate records
-- Validating user ratings
-- Validating review counts
-- Validating prices
-- Validating year values
-- Removing unnecessary whitespace from text fields
-- Saving the cleaned dataset
-
-The cleaned dataset is stored as:
-
-```text
-data/processed/books_cleaned.csv
+└── README.md
 ```
 
-### Data Quality Validation
+## ETL Process
 
-The transformation stage also performs data-quality validation before saving the processed dataset.
+### 1. Data Extraction
 
-The pipeline checks:
+File: `src/extract.py`
 
-- Missing values
-- Duplicate rows
-- User ratings within the valid 0–5 range
-- Non-negative review counts
-- Non-negative prices
-- Valid years between 2009 and 2019
-- Empty book names
-- Empty author names
+The extraction stage reads the raw CSV dataset using Pandas.
 
-For the current dataset, all validation checks passed successfully, and the final processed dataset contains 550 records.
-## 3. PostgreSQL Database
+Operations performed:
+- Load the raw CSV file.
+- Inspect dataset dimensions.
+- Display column names and data types.
+- Check missing values.
+- Check exact duplicate rows.
+- Log the first five records.
 
-The cleaned data is loaded into a PostgreSQL database named `amazon_books`.
+### 2. Data Transformation
 
-A table named `books` is used to store the cleaned dataset.
+File: `src/transform.py`
 
-The table contains the following columns:
+The transformation stage cleans and validates the extracted data.
 
-- `id`
-- `name`
-- `author`
-- `user_rating`
-- `reviews`
-- `price`
-- `year`
-- `genre`
+Operations performed:
+- Standardize column names.
+- Check missing values.
+- Detect and remove exact duplicate rows.
+- Remove unnecessary whitespace from text fields.
+- Validate user ratings between 0 and 5.
+- Validate non-negative review counts.
+- Validate non-negative prices.
+- Validate years between 2009 and 2019.
+- Check for empty book names and author names.
+- Save the cleaned dataset.
 
-The final database contains **550 records**.
+Output: `data/processed/books_cleaned.csv`
 
-Database credentials are stored in a `.env` file instead of being hard-coded in the Python source code. The `.env` file is excluded from Git using `.gitignore` to prevent sensitive credentials from being committed to the repository.
-## 4. SQL Analysis
+**Data quality results:**
 
-The cleaned Amazon Bestselling Books dataset was loaded into PostgreSQL and analyzed using SQL to identify important patterns and trends. The dataset contains 550 records covering the period from 2009 to 2019, with 50 bestseller records for each year.
+| Validation | Result |
+|---|---:|
+| Missing values | 0 |
+| Duplicate rows | 0 |
+| Invalid ratings | 0 |
+| Invalid reviews | 0 |
+| Invalid prices | 0 |
+| Invalid years | 0 |
+| Final records | 550 |
 
-The analysis first determined the total number of records and the number of unique book titles using `COUNT()` and `COUNT(DISTINCT)`. The genre distribution showed that Non Fiction contains 310 records, representing approximately 56.4% of the dataset, while Fiction contains 240 records, representing approximately 43.6%.
+All validation checks passed for the current dataset.
 
-The average user rating was calculated separately for Fiction and Non Fiction books using `AVG()`, `GROUP BY`, and `ROUND()`. The analysis also identified the top 10 most-reviewed books by sorting the records according to the number of reviews in descending order.
+### 3. Data Loading
 
-Another analysis grouped books by title and author to identify books that appeared on the Amazon Top 50 bestseller list across multiple years. These repeated appearances represent multiple yearly bestseller records rather than duplicate data.
+File: `src/load.py`
 
-The average price was also calculated for each genre. Non Fiction books had an average price of approximately **14.80**, while Fiction books had an average price of **10.85**. This indicates that Non Fiction books were more expensive on average within this dataset.
+The loading stage transfers cleaned data into PostgreSQL.
 
-Finally, the number of bestseller records was grouped by year to verify the yearly distribution. The analysis confirmed that each year from 2009 to 2019 contains 50 records.
+Operations performed:
+- Load database credentials from `.env`.
+- Establish a PostgreSQL connection.
+- Clear existing table records within the transaction.
+- Insert cleaned records using `executemany()`.
+- Verify the total inserted record count.
+- Commit the transaction.
+- Roll back if an error occurs.
+- Close the database connection.
 
-The SQL analysis demonstrates practical use of PostgreSQL and SQL concepts including `SELECT`, `COUNT()`, `COUNT(DISTINCT)`, `AVG()`, `ROUND()`, `GROUP BY`, `ORDER BY`, `WHERE`, `DISTINCT`, and `LIMIT`.
+**Database details:**
+- Database: `amazon_books`
+- Table: `books`
+- Loaded records: 550
+
+### 4. Logging and Monitoring
+
+File: `src/logger_config.py`
+
+Python's built-in logging module is used to monitor the ETL process.
+
+The logging system:
+- Records INFO-level messages.
+- Displays logs in the terminal.
+- Saves logs to `logs/etl_pipeline.log`.
+- Records extraction, transformation, and loading activities.
+- Captures exceptions with detailed error information.
+
+Log files are generated locally and excluded from Git.
+
+### 5. ETL Pipeline Automation
+
+File: `run_pipeline.py`
+
+The pipeline automates all three ETL stages using Python's `subprocess` module.
+
+Execution order:
+
+1. Extract raw data.
+2. Transform and validate data.
+3. Load processed data into PostgreSQL.
+
+The `check=True` option ensures that a script failure stops the pipeline.
+
+## PostgreSQL Database
+
+The project uses PostgreSQL to store the cleaned dataset.
+
+The `books` table contains:
+
+| Column | Data type |
+|---|---|
+| id | SERIAL PRIMARY KEY |
+| name | TEXT |
+| author | TEXT |
+| user_rating | NUMERIC(2,1) |
+| reviews | INTEGER |
+| price | INTEGER |
+| year | INTEGER |
+| genre | TEXT |
+
+## SQL Analysis
+
+File: `sql/analysis.sql`
+
+The project includes 15 SQL analysis queries covering:
+
+- Total number of records.
+- Number of distinct book titles.
+- Fiction vs Non Fiction distribution.
+- Average rating by genre.
+- Top 10 most-reviewed books.
+- Books appearing on the bestseller list across multiple years.
+- Average price by genre.
+- Year-wise bestseller records.
+- Highest-rated books with a minimum review threshold.
+- Rating categorization using CASE.
+- Genre-wise rating distribution.
+- Year-wise average ratings.
+- Books priced above the overall average.
+- Most expensive books within each genre.
+- Year-over-year rating comparison using CTE and LAG().
+
+SQL concepts used include:
+`SELECT`, `WHERE`, `COUNT()`, `COUNT(DISTINCT)`, `AVG()`, `ROUND()`, `GROUP BY`, `ORDER BY`, `CASE`, subqueries, correlated subqueries, CTEs, and window functions.
+
 ## Key Findings
 
-- The dataset contains **550 bestseller records**.
-- The dataset covers **11 years**, from 2009 to 2019.
-- Each year contains **50 bestseller records**.
-- Non Fiction represents approximately **56.4%** of the records.
-- Fiction represents approximately **43.6%** of the records.
-- Non Fiction books have a higher average price than Fiction books.
-- The average price of Non Fiction books is approximately **14.80**.
-- The average price of Fiction books is **10.85**.
-- Several books appeared on the bestseller list across multiple years.
-- No exact duplicate rows were found during the initial data inspection.
+- The dataset contains 550 records across 11 years.
+- Each year contains 50 bestseller records.
+- Non Fiction represents approximately 56.4% of the dataset.
+- Fiction represents approximately 43.6% of the dataset.
+- Average Non Fiction price is approximately 14.80.
+- Average Fiction price is approximately 10.85.
+- Some books appear on the bestseller list across multiple years.
+
+*Price values are reported in the dataset's original units.*
+
+## Installation and Setup
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/ziyadchougle1717-netizen/amazon-books-data-pipeline.git
+```
+
+```bash
+cd amazon-books-data-pipeline
+```
+
+### 2. Create a virtual environment
+
+```bash
+python -m venv venv
+```
+
+Activate it on Windows:
+
+```powershell
+venv\Scripts\activate
+```
+
+### 3. Install dependencies
+
+```bash
+pip install -r requirements.txt
+```
+
+### 4. Configure PostgreSQL
+
+Create a PostgreSQL database named:
+
+```sql
+CREATE DATABASE amazon_books;
+```
+
+Create the `books` table using the schema described above.
+
+### 5. Configure environment variables
+
+Create a `.env` file in the project root:
+
+```env
+DB_HOST=localhost
+DB_PORT=5432
+DB_NAME=amazon_books
+DB_USER=your_postgresql_username
+DB_PASSWORD=your_postgresql_password
+```
+
+Replace the placeholder values with your local PostgreSQL credentials.
+
+**Never upload your `.env` file or database password to GitHub.**
+
+## Run the ETL Pipeline
+
+Execute the complete pipeline from the project root:
+
+```bash
+python run_pipeline.py
+```
+
+The script executes extraction, transformation, and loading sequentially.
+
+To execute an individual stage:
+
+```bash
+python src/extract.py
+python src/transform.py
+python src/load.py
+```
+
+## Future Improvements
+
+- Add automated unit testing.
+- Introduce database schema management.
+- Implement incremental data loading.
+- Add data visualization dashboards.
+- Integrate workflow orchestration tools such as Apache Airflow.
+- Add automated pipeline testing through GitHub Actions.
+
+## Author
+
+**Ziyad Chougle**
+
+GitHub: [ziyadchougle1717-netizen](https://github.com/ziyadchougle1717-netizen)
+
+---
+
+If you find this project useful, feel free to explore the repository and its SQL analysis.
