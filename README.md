@@ -360,3 +360,11 @@ GitHub: [ziyadchougle1717-netizen](https://github.com/ziyadchougle1717-netizen)
 ---
 
 If you find this project useful, feel free to explore the repository and its SQL analysis.
+
+## Power BI Dashboard
+
+### Books Overview
+![Books Overview](screenshots/books-overview.png)
+
+### Ratings & Price Analysis
+![Ratings & Price Analysis](screenshots/ratings-price-analysis.png)
