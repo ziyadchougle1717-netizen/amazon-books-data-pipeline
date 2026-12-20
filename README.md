@@ -43,7 +43,8 @@ This project demonstrates a practical data engineering workflow:
 
 - Python
 - Pandas
-- NumPy
+- Pytest
+- Power BI
 - PostgreSQL
 - SQL
 - psycopg2
@@ -55,35 +56,34 @@ This project demonstrates a practical data engineering workflow:
 ## Project Architecture
 
 ```text
-             Raw CSV Dataset
-                    |
-                    v
-              DATA EXTRACTION
-                extract.py
-                    |
-                    v
-            DATA TRANSFORMATION
-               transform.py
-                    |
-                    v
+              Raw CSV Dataset
+                     |
+                     v
+               DATA EXTRACTION
+                 extract.py
+                     |
+                     v
+             DATA TRANSFORMATION
+                transform.py
+                     |
+                     v
              Cleaned CSV Dataset
-                    |
-                    v
-               DATA LOADING
-                 load.py
-                    |
-                    v
-            PostgreSQL Database
-                    |
-                    v
-               SQL ANALYSIS
-               analysis.sql
+                     |
+                     v
+                DATA LOADING
+                  load.py
+                     |
+                     v
+             PostgreSQL Database
+                /           \
+               v             v
+          SQL ANALYSIS    POWER BI
+          analysis.sql    Dashboard
 ```
 
 The complete workflow is executed through `run_pipeline.py`.
 
 ## Project Structure
-
 ```text
 amazon-books-data-pipeline/
 │
@@ -103,12 +103,18 @@ amazon-books-data-pipeline/
 ├── sql/
 │   └── analysis.sql
 │
-├── notebooks/
+├── tests/
+│   └── test_pipeline.py
+│
+├── screenshots/
+│   ├── books-overview.png
+│   └── ratings-price-analysis.png
 │
 ├── logs/                 # Generated during execution
 │
 ├── run_pipeline.py
 ├── requirements.txt
+├── amazon power bi.pbix
 ├── .env                  # Local database credentials
 ├── .gitignore
 └── README.md
@@ -185,6 +191,8 @@ Operations performed:
 - Table: `books`
 - Loaded records: 550
 
+**Loading strategy:** Full refresh. Existing records are cleared and replaced with the current cleaned dataset during each pipeline execution.
+
 ### 4. Logging and Monitoring
 
 File: `src/logger_config.py`
@@ -256,6 +264,24 @@ The project includes 15 SQL analysis queries covering:
 SQL concepts used include:
 `SELECT`, `WHERE`, `COUNT()`, `COUNT(DISTINCT)`, `AVG()`, `ROUND()`, `GROUP BY`, `ORDER BY`, `CASE`, subqueries, correlated subqueries, CTEs, and window functions.
 
+
+## Automated Testing
+
+The project uses Pytest to validate the processed dataset.
+
+Seven automated tests cover:
+- Dataset file existence.
+- Expected record count (550).
+- Expected column count (7).
+- Missing value validation.
+- Duplicate row validation.
+- Valid rating ranges.
+- Valid year ranges.
+
+**Latest test result: 7 passed.**
+
+Note: These tests validate the processed CSV, not the complete ETL workflow.
+
 ## Key Findings
 
 - The dataset contains 550 records across 11 years.
@@ -267,6 +293,16 @@ SQL concepts used include:
 - Some books appear on the bestseller list across multiple years.
 
 *Price values are reported in the dataset's original units.*
+
+## Power BI Dashboard
+ 
+An interactive Power BI dashboard connected to PostgreSQL, containing two report pages with KPIs, charts, and interactive slicers.
+
+### Books Overview
+![Books Overview](screenshots/books-overview.png)
+
+### Ratings & Price Analysis
+![Ratings & Price Analysis](screenshots/ratings-price-analysis.png)
 
 ## Installation and Setup
 
@@ -341,15 +377,13 @@ python src/extract.py
 python src/transform.py
 python src/load.py
 ```
-
 ## Future Improvements
 
-- Add automated unit testing.
-- Introduce database schema management.
+- Add full ETL integration tests.
 - Implement incremental data loading.
-- Add data visualization dashboards.
-- Integrate workflow orchestration tools such as Apache Airflow.
-- Add automated pipeline testing through GitHub Actions.
+- Schedule pipeline execution using Apache Airflow.
+- Introduce database schema management.
+- Set up automated testing with GitHub Actions.
 
 ## Author
 
@@ -361,10 +395,3 @@ GitHub: [ziyadchougle1717-netizen](https://github.com/ziyadchougle1717-netizen)
 
 If you find this project useful, feel free to explore the repository and its SQL analysis.
 
-## Power BI Dashboard
-
-### Books Overview
-![Books Overview](screenshots/books-overview.png)
-
-### Ratings & Price Analysis
-![Ratings & Price Analysis](screenshots/ratings-price-analysis.png)
