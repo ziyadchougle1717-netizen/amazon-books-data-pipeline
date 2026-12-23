@@ -227,16 +227,29 @@ The project uses PostgreSQL to store the cleaned dataset.
 
 The `books` table contains:
 
-| Column | Data type |
-|---|---|
-| id | SERIAL PRIMARY KEY |
-| name | TEXT |
-| author | TEXT |
-| user_rating | NUMERIC(2,1) |
-| reviews | INTEGER |
-| price | INTEGER |
-| year | INTEGER |
-| genre | TEXT |
+The `books` table contains:
+
+| Column | Data type | Constraint |
+|---|---|---|
+| id | SERIAL | PRIMARY KEY |
+| name | TEXT | NOT NULL |
+| author | TEXT | NOT NULL |
+| user_rating | NUMERIC(2,1) | — |
+| reviews | INTEGER | — |
+| price | INTEGER | — |
+| year | INTEGER | — |
+| genre | TEXT | — |
+
+CREATE TABLE books (
+    id SERIAL PRIMARY KEY,
+    name TEXT NOT NULL,
+    author TEXT NOT NULL,
+    user_rating NUMERIC(2,1),
+    reviews INTEGER,
+    price INTEGER,
+    year INTEGER,
+    genre TEXT
+);
 
 ## SQL Analysis
 
