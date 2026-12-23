@@ -115,7 +115,6 @@ amazon-books-data-pipeline/
 ├── run_pipeline.py
 ├── requirements.txt
 ├── amazon power bi.pbix
-├── .env                  # Local database credentials
 ├── .gitignore
 └── README.md
 ```
@@ -379,12 +378,12 @@ python src/load.py
 ```
 ## Future Improvements
 
-- Add full ETL integration tests.
-- Implement incremental data loading.
-- Schedule pipeline execution using Apache Airflow.
-- Introduce database schema management.
-- Set up automated testing with GitHub Actions.
-
+- Implement incremental data loading instead of full refresh.
+- Add ETL integration tests.
+- Automate pipeline execution using Apache Airflow.
+- Add GitHub Actions for continuous integration.
+- Improve database schema management.
+- Add data validation and monitoring.
 ## Author
 
 **Ziyad Chougle**
