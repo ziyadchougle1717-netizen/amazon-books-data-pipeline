@@ -192,6 +192,8 @@ Operations performed:
 
 **Loading strategy:** Full refresh. Existing records are cleared and replaced with the current cleaned dataset during each pipeline execution.
 
+Warning: Each pipeline execution replaces the existing records in the books table. Do not run this pipeline against a database containing data you need to preserve.
+
 ### 4. Logging and Monitoring
 
 File: `src/logger_config.py`
@@ -225,11 +227,9 @@ The `check=True` option ensures that a script failure stops the pipeline.
 
 The project uses PostgreSQL to store the cleaned dataset.
 
-The `books` table contains:
+The `books` table contains the following columns:
 
-The `books` table contains:
-
-| Column | Data type | Constraint |
+| Column | Data Type | Constraint |
 |---|---|---|
 | id | SERIAL | PRIMARY KEY |
 | name | TEXT | NOT NULL |
@@ -240,6 +240,9 @@ The `books` table contains:
 | year | INTEGER | — |
 | genre | TEXT | — |
 
+**SQL Table Schema:**
+
+```sql
 CREATE TABLE books (
     id SERIAL PRIMARY KEY,
     name TEXT NOT NULL,
@@ -250,6 +253,7 @@ CREATE TABLE books (
     year INTEGER,
     genre TEXT
 );
+```
 
 ## SQL Analysis
 
@@ -350,6 +354,8 @@ pip install -r requirements.txt
 
 Create a PostgreSQL database named:
 
+Make sure your PostgreSQL server is installed and running.
+
 ```sql
 CREATE DATABASE amazon_books;
 ```
@@ -391,12 +397,14 @@ python src/load.py
 ```
 ## Future Improvements
 
+
 - Implement incremental data loading instead of full refresh.
 - Add ETL integration tests.
 - Automate pipeline execution using Apache Airflow.
 - Add GitHub Actions for continuous integration.
 - Improve database schema management.
 - Add data validation and monitoring.
+
 ## Author
 
 **Ziyad Chougle**
